@@ -1,0 +1,255 @@
+{
+ "soc": "sm8550",
+ "silicon": "Sm8550",
+ "device": "xiaomi-vermeer",
+ "product_tag": "VERMEER",
+ "aliases": [
+  "vermeer",
+  "23113RKC6C",
+  "Redmi K70",
+  "xiaomi-vermeer"
+ ],
+ "package": "KailuaPkg",
+ "platform_build_script": "Platforms/KailuaPkg/PlatformBuildNoSb.py",
+ "fd_filename": "SM8550_EFI.fd",
+ "silicon_seed_from": "Silicon/QC/Sm8550/QcomPkg",
+ "extra_submodules": [],
+ "bootshim": {
+  "mode": "default",
+  "uefi_base": "0xFF300000",
+  "uefi_size": "0x00400000",
+  "custom_src": null
+ },
+ "bootimg": {
+  "header_version": 4,
+  "pagesize": 4096,
+  "os_version": "13.0.0",
+  "os_patch_level": "2023-04-01",
+  "payload_mode": "postbuild_bootpayload",
+  "append_dtb": null,
+  "output_image_name": "uefi_vermeer_nosb_v4.img",
+  "intermediate_fd_name": "SM8550_EFI_VERMEER_NOSB.fd",
+  "intermediate_dtb": {
+   "src": "Platforms/KailuaPkg/Device/xiaomi-vermeer/DeviceTreeBlob/Android/android-vermeer.dtb",
+   "dst": "vermeer_sm8550.dtb"
+  }
+ },
+ "oem_profile": {
+  "library": "xiaomi",
+  "has_oemowninfo": false,
+  "has_rpmb_region": false,
+  "has_boardid_dxe": false,
+  "has_bl_unlock_sn": false,
+  "wifi_only_no_imei": false,
+  "has_xiaomi_miproduct_noavb_patch": true,
+  "fastboot_hotkey": "vol_up_down",
+  "boot_hw_wdog_guard": false,
+  "supports_no_avb": true
+ },
+ "no_avb_vbh": {
+  "digest_sha256": "7f45cbdf50540d1d85e9e8f61ecffe960f3a1c4bf35e8eb9ad5a25420af0d21d",
+  "vbmeta_chain_size": 11712,
+  "os_version": 212992,
+  "security_patch": 2475,
+  "source": "First-install-only static fallback for OS4.0.2.0.XNKCNXM (2026-11-01 patch): stock vermeer chain vbmeta_b(7424) + recovery_b(1472) + vbmeta_system_b(2816) = 11712. Digest recomputed from device dumps equals ro.boot.vbmeta.digest / ro.boot.vbmeta.size (confirmed on-device); os_version=13<<14 from com.android.build.boot.os_version, security_patch=2026-11-01. After OTA/manual firmware change run pabld capture-vbh or sync-vbh to refresh PVH2."
+ },
+ "firmware_extract": {
+  "baseline_version": "OS4.0.2.0.XNKCNXM",
+  "seed_asset": "sm8550-xiaomi-vermeer.tar.xz",
+  "uefi_elf_sha256": "e17f3e175b9d9fc28ca167f65c8a292cacffdfc32a484ef8241aa68f0fd64a49",
+  "vendor_boot_sha256": "04193d26e18623fd03bd1f13c73fa243bef810de336f9984aed2e8aaa1fe5da7",
+  "android_dtb_model": "Qualcomm Technologies, Inc. Kalama v2 SoC",
+  "android_dtb_sha256": "f4e5d3cc909c4820f8b3edbe6ea0fd06c05d7f9f5ab5336b04489e6df0c00f2a",
+  "expected_raw_files_count": 54,
+  "dxe_guids": {
+   "FontDxe": "ed15ffd5-bc96-4107-9118-95366600188e",
+   "FvUtilsDxe": "e2534a24-1d9a-4a54-aaec-be8836d0f45d",
+   "ShmBridgeDxeLA": "41ebb6a6-2c19-4c02-841d-848ce004a282",
+   "VerifiedBootDxe": "fd975fb5-92c3-40b3-b05c-9c434326ab64",
+   "ScmDxeCompat": "d8f91ddc-87c8-42a2-963e-8dd24a9f1fb5"
+  },
+  "patched_dxe_sha256": {
+   "ClockDxe": "363310c0e02879ef897817c209e104b663f681289ecd9cab13947c24cc51dc77",
+   "SPMIDxe": "8b5af02356f51cf316be685d3ba55efa7a742e1a5854f307469b18c03e97fd81",
+   "QcomWDogDxe": "a1e7752187e81c05d6220d6c2dc538f42b43b6d21052523b890feea7f80747d5",
+   "UFSDxe": "dd3756b93517bb7bafa94b7d55890cba3b864f01e148036f07afec2553259f1e",
+   "UsbConfigDxe": "a655add6d4949244049dcb9659e4fd25f4ae7ff0988d2140ba37a96e1ed50455",
+   "PmicDxe": "e922bb92635523ca87301175b825e0fe3c86ea76f69b3c0f45d5a017702c6f63",
+   "QcomChargerDxeLA": "17e346cfefa0b0aa412ad378afc69ef98783c05439ffc5f0403c2de3af826912"
+  }
+ },
+ "verify": {
+  "expected_resolution": [
+   1440,
+   3200
+  ],
+  "top_safe_area_px": 120,
+  "smbios_tokens": [
+   "Redmi",
+   "Redmi K70",
+   "vermeer"
+  ],
+  "abl_product": "vermeer",
+  "banner_model": "Redmi K70",
+  "local_extracted_dir": null,
+  "omitted_dxe_guids": [
+   "7942a7eb-b7d5-4e2e-b908-831e4de55b58",
+   "3cf7f36e-5a97-496a-bb4b-d4f9937fa311"
+  ],
+  "required_dxe_guids": {
+   "FontDxe": "ed15ffd5-bc96-4107-9118-95366600188e"
+  },
+  "required_raw_files": [
+   "Panel_M2_38_0c_0a_dsc_cmd.xml"
+  ],
+  "apriori_order": [
+   [
+    "I2CDxe",
+    "04de8591-d2b3-4077-bbbe-b12070094eb6"
+   ],
+   [
+    "SPMIDxe",
+    "2a7b4bef-80cd-49e1-b473-374ba4d673fc"
+   ],
+   [
+    "PmicDxe",
+    "5776232e-082d-4b75-9a0e-fe1d13f7a5d9"
+   ],
+   [
+    "UsbPwrCtrlDxe",
+    "11faed4c-b21f-4d88-8e48-c4c28a1e50df"
+   ],
+   [
+    "QcomChargerDxeLA",
+    "4bce7f36-428e-4393-99e3-7e0844404dba"
+   ],
+   [
+    "ChargerExDxe",
+    "2e3042f3-2bb9-463f-8866-56d75b7c4ab0"
+   ],
+   [
+    "UsbfnDwc3Dxe",
+    "94f8a6a7-dc34-4101-88c1-99179cceae83"
+   ]
+  ],
+  "dxe_binary_patches": {
+   "ClockDxe": [
+    [
+     "0x0C4C4",
+     "00008052"
+    ],
+    [
+     "0x0C52C",
+     "00008052"
+    ]
+   ],
+   "SPMIDxe": [
+    [
+     "0x02EAC",
+     "00008052c0035fd6"
+    ]
+   ],
+   "QcomWDogDxe": [
+    [
+     "0x015EC",
+     "00008052c0035fd6"
+    ]
+   ],
+   "UFSDxe": [
+    [
+     "0x09574",
+     "210080d225050094"
+    ],
+    [
+     "0x09E30",
+     "00008052c0035fd6"
+    ]
+   ],
+   "UsbConfigDxe": [
+    [
+     "0x017A4",
+     "21008052"
+    ],
+    [
+     "0x03F70",
+     "960000141f2003d5"
+    ],
+    [
+     "0x0538C",
+     "0d0000141f2003d5"
+    ]
+   ],
+   "PmicDxe": [
+    [
+     "0x14744",
+     "00008052c0035fd6"
+    ],
+    [
+     "0x1CAF4",
+     "00008052c0035fd6"
+    ]
+   ],
+   "QcomChargerDxeLA": [
+    [
+     "0x0DDBC",
+     "e0031faa"
+    ],
+    [
+     "0x0DDC4",
+     "22038052"
+    ]
+   ]
+  },
+  "memory_map_checks": [
+   {
+    "name": "Global SYNC",
+    "addr": "0x82600000",
+    "length": "0x00100000"
+   },
+   {
+    "name": "Display Demura",
+    "addr": "0xA2A80000",
+    "length": "0x02B00000"
+   },
+   {
+    "name": "FD Reserved I",
+    "addr": "0xA7000000",
+    "length": "0x00400000"
+   },
+   {
+    "name": "DXE Heap",
+    "addr": "0xBAB00000",
+    "length": "0x0D1C0000"
+   },
+   {
+    "name": "HWFence Shmem",
+    "addr": "0xE6440000",
+    "length": "0x002DD000"
+   },
+   {
+    "name": "Kernel Log",
+    "addr": "0xF4000000",
+    "length": "0x00200000"
+   },
+   {
+    "name": "Display Reserved",
+    "addr": "0xB8000000",
+    "length": "0x02B00000"
+   },
+   {
+    "name": "UEFI FD",
+    "addr": "0xFF300000",
+    "length": "0x00400000"
+   }
+  ],
+  "sec_finder_token": "KailuaSecFinder",
+  "dload_cookie_addr": "0x01FD9000",
+  "check_bds_linuxloader_only": true,
+  "check_sec_finder_unit": false,
+  "check_gpt4_templates": false
+ },
+ "release": {
+  "include_gpt_tool": false,
+  "generate_update_json": true
+ }
+}

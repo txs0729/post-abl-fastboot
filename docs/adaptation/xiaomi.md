@@ -12,6 +12,7 @@
 - Redmi Turbo 4 Pro（`sm8735/xiaomi-onyx`）
 - Xiaomi Pad 8 Pro（`sm8750/xiaomi-piano`）
 - Xiaomi 12S（`sm8475/xiaomi-mayfly`）
+- Redmi K70（`sm8550/xiaomi-vermeer`）
 
 的硬件规格、内存窗口、Post-ABL DXE 兼容性补丁细节、OTA 映射与验证清单。
 
@@ -136,6 +137,14 @@
     - BootImg v4 输出。
   - 平台差异：
     - 项目首台非 NO_AVB 机型的参考实现；无 `DATAEXT`、`init_boot`、`pvmfw`、`system_dlkm` 分区。
+
+- `sm8550/xiaomi-vermeer`（Redmi K70 / `vermeer` / 型号 `23113RKC6C`，SM8550 / `KailuaPkg`）：
+  - 锁定 HyperOS `OS4.0.2.0.XNKCNXM`（2026-11-01 安全补丁）B 槽只读提取基线，**尚未编译、尚未真机验证**。
+  - 已实现（静态）：`1440x3200` CMD 模式屏幕适配（原厂 `Panel_M2_38_0c_0a_dsc_cmd.xml`）、原厂 `FontDxe`、`OemPlatformLibXiaomi`、无 `EXFG`（原生只读 SPMI QBG 采样）、7 个 Post-ABL DXE 二进制补丁（13 处）、`no_avb_vbh`（`7f45cbdf…` / 11712 B，已对机上 `ro.boot.vbmeta.digest` / `.size` 验证）、零空洞更名 GPT 模板（仅 `vbmeta_a→xbmeta_a`，active=B）。详见下文《Redmi K70 专项说明》。
+  - 运行环境与注意事项：
+    - 启动 `NO_AVB` 需将机器的 `abl`（`2026-11-28` / `2026-11-05` 构建）更换为 `OS3.0.8.0.WNKCNXM`（`20260113` 包）的官方签名 `abl.elf`（编译 `Jan 13 2026`，仍保留 `NoAVBLoadReqImage` / `LoadImageAndAuthVB1` / `LoadImageNoAuthWrapper` 路径）；该包 `xbl` 与现机 `xbl_b` 为同一构建（`BOOT.MXF.2.1.1-00218-KAILUA-1.36233.1`，仅 204 字节签名差异）无需刷写。
+    - `OS3.0.303.0`（`Apr 24 2026`）、`OS3.0.308.0`（`Nov  5 2026`）、`OS4.0.2.0`（`Nov 28 2026`）三版 `abl` 均已移除该路径（字符串 0/0/0），仅 `OS3.0.8.0`（`Jan 13 2026`）及更早的包保留。
+    - `abl` 段 2 元数据头（`0x38000..0x38150`）与证书链在三版间逐字节一致（未见 ARB 抬升）；包内 `gpt_main4.bin` 为旧布局（`last_usable 583531`、无 `xbl_sc_logs`），不得使用，noavb 模板基于当前设备 GPT 生成。
 
 ## 硬件与固件基线对比
 
@@ -585,3 +594,56 @@ fastboot boot output/target/product/sm8475/xiaomi-mayfly/nosb_debug/images/uefi_
 - 非 NO_AVB 模式下 `RPMB Operations >`、`Secure Boot`、`Device State` 已隐藏，全部 RPMB 读写与查询命令已禁用。
 - 经 `QcomChargerDxeLA` `@0x0803C` / `@0x0D148` / `@0x0D5B8` 补丁后，PM8350B QBG 实时电池电压显示与 `fastboot getvar battery-voltage` 正常工作。
 - USB Fastboot 通信、`logfs` 日志留存与 AVB2 透传尾随引导进入 Android 均确认正常工作。
+
+## Redmi K70（`sm8550/xiaomi-vermeer`）专项说明
+
+### 硬件与固件基线
+
+| 项目 | 值 |
+| --- | --- |
+| 机型 / 代号 / 型号 | Redmi K70 / `vermeer` / `23113RKC6C` |
+| SoC / 平台包 | Qualcomm SM8550（Kalama）/ `KailuaPkg`（`Silicon/QC/Sm8550/QcomPkg` 种子） |
+| 固件基线 | HyperOS `OS4.0.2.0.XNKCNXM`（设备只读提取 B 槽：`uefi_b` / `xbl_config_b` / `vendor_boot_b` / `dtbo_b` / `xbl_b` / `abl_b` / `vbmeta_b` / `init_boot_b` / `boot_b` / LUN4 GPT） |
+| `uefi.elf` SHA-256 | `e17f3e175b9d9fc28ca167f65c8a292cacffdfc32a484ef8241aa68f0fd64a49`（normalize 后 2,944,824 B，64 个 DXE + 54 个 RawFiles） |
+| `vendor_boot` SHA-256 / Android DTB | `04193d26e18623fd03bd1f13c73fa243bef810de336f9984aed2e8aaa1fe5da7` / `f4e5d3cc909c4820f8b3edbe6ea0fd06c05d7f9f5ab5336b04489e6df0c00f2a`（model `Qualcomm Technologies, Inc. Kalama v2 SoC`） |
+| 显示面板 / 控制台 | `1440x3200` DSC CMD（`Panel_M2_38_0c_0a_dsc_cmd.xml`）→ 控制台 `180` 列 x `168` 行，`PcdPablTopSafeAreaPx = 120` |
+| 引导与系统分区 | 仅 B 槽活动（`ro.boot.slot_suffix=_b`）；LUN4 2411724800 B（`sde`，4096 B 逻辑块），`misc = sda11`、`logfs = sda13`；无 `pvmfw` |
+| 平台固件配置 | `uefiplat.cfg`：`DloadCookieAddr 0x01FD9000`、`SharedIMEMBaseAddr 0x146AA000`、`PilSubsysDbgCookieAddr 0x146AA6DC`、`DRAM_CLK_PERIOD_ADDR 0x240BA050`、`UsbFnIoRevNum 0x00010001`；关闭多线程 / DisplayThread / MultiCoreFvDecompression / LogFsSyncInRetail |
+| 其它 | 原厂含 `FontDxe`（GUID `ed15ffd5-…`）与 `ProjectInfoDxe`；无 `EXFG`（PmicDxe 原生只读 SPMI QBG 采样）；不加载 `GlinkDxe` 与 `QRKSDxe` |
+| 平台覆盖层 | `src_overlay/Platforms/KailuaPkg` 仅提供 `Kailua.fdf`、`KailuaNoSb.dsc`（覆盖）、`Include/FDT.inc`、`Library/SecProtocolFinderLib` 与 `Device/xiaomi-vermeer/*`；`Kailua.dsc`、`KailuaPkg.dec`、`PlatformBuildNoSb.py`、`Include/ACPI.inc`、`Include/Resources/RegulatoryLogos.png` 依赖固定版本 `mu_aloha_platforms`（`14ef986c`）自带文件 |
+
+关键内存窗口（`PlatformMemoryMapLib` 与 `verify.memory_map_checks` 逐项对应）：`Global SYNC 0x82600000/0x100000`、`Display Demura 0xA2A80000/0x2B00000`、`DBI Dump 0xA6100000`、`FD Reserved I 0xA7000000/0x400000`、`Display Reserved 0xB8000000/0x2B00000`、`DXE Heap 0xBAB00000/0x0D1C0000`、`TZApps 0xD8800000`、`HWFence Shmem 0xE6440000/0x2DD000`、`RSRV3 0xEEB00000`、`Kernel Log 0xF4000000/0x200000`、`NOMAP 0xFF800000`、`UEFI FD 0xFF300000/0x400000`。
+
+### Post-ABL DXE 补丁偏移（共 7 个驱动）
+
+| 驱动 | 补丁 | 语义 |
+| --- | --- | --- |
+| `ClockDxe.efi` | `@0x0C4C4 -> 00008052`、`@0x0C52C -> 00008052` | 跳过 `Clock_InitTarget` 内 `ClockDCDEnableDependencies` / `ClockDCDDisableDependencies` 两次 DCD 依赖开关调用，避免二次关闭原厂 ABL 建立的显示时钟域 |
+| `SPMIDxe.efi` | `@0x02EAC -> 00008052c0035fd6` | 跳过 SPMI 通道二次初始化循环入口 |
+| `QcomWDogDxe.efi` | `@0x015EC -> 00008052c0035fd6` | 跳过 `HW Wdog Setting` 为 `Enabled` 时的 Post-ABL 二次看门狗初始化（注册 RSC handler + 设置超时 + SCM enable） |
+| `UFSDxe.efi` | `@0x09574 -> 210080d225050094`、`@0x09E30 -> 00008052c0035fd6` | 保留 ABL 已初始化的 UFS 控制器状态（改为 `mov x1, #1; bl 0xaa0c`）并跳过 `ExitBootServices` 去初始化回调 |
+| `UsbConfigDxe.efi` | `@0x017A4 -> 21008052`、`@0x03F70 -> 960000141f2003d5`、`@0x0538C -> 0d0000141f2003d5` | 调整 USB IOMMU/HAL 调用参数（`mov w1, #4` → `#1`）、跳过二次 USB IOMMU 绑定分支与 `ExitBootServices` 关闭 USB0 控制器分支 |
+| `PmicDxe.efi` | `@0x14744 -> 00008052c0035fd6`、`@0x1CAF4 -> 00008052c0035fd6` | 跳过 `pm_post_pmic_initialization`（特征 `mov w1, #0x871; mov w2, #9`）并对 SPMI 长写包装函数（`ldr x7, [x8, #0x10]` → 转发参数 `br x7`）实施写保护；保留原生只读 SPMI QBG 电压采样 |
+| `QcomChargerDxeLA.efi` | `@0x0DDBC -> e0031faa`、`@0x0DDC4 -> 22038052` | 拦截 `BATT_THERM` ADC 查询调用（`mov x0, xzr` = 直接成功）并固定返回 `25` °C |
+
+全部 13 处补丁区间已由 `extract_dxe.py` 的 PE `.reloc` 校验确认零冲突。
+
+> 与 `aloha`（Project-Aloha `mu_aloha_platforms` `Platforms/KailuaPkg/Device/xiaomi-socrates` / `xiaomi-sheng`）同一 SM8550 构建批次的实测二进制逐字节比对结果：本机 `ClockDxe` / `SPMIDxe` / `UFSDxe` / `UsbConfigDxe` 原厂二进制与上述机型完全一致，按等价补丁后的产物与 aloha 的 `PatchedBinaries` SHA-256 完全相等；`PmicDxe` / `QcomChargerDxeLA` 为不同构建批次，`QcomWDogDxe` 无外部参照，三者的补丁点均按 `new-device-guide.md` 的特征签名与语义在 vermeer 原厂二进制上独立定位。
+
+> [!CAUTION]
+> `QcomChargerDxeLA.efi` 已将 `BATT_THERM` 温度采样固定为 `25` °C，Post-ABL UEFI / Fastboot 运行期间软件层无法感知真实电池温度；严禁在高温、低温、散热不良或无人值守状态下长时间停留在 PABL-FB 界面连接电源充电。
+
+### NO_AVB / 其它已核对与待解决项
+
+- `init_boot_b.img`（BootImg v4，ramdisk LZ4 Legacy）已解包核对：`/init` ELF 含 `InjectMiProductMountEntries`（1 处）与 `mov w19, #0xd401`（`0x14e5e8`）+ `movk w19, #4, lsl #16`（`0x14e5f8`）指令对（`w19 = 0x0004D401`），与 `OemPlatformLibXiaomi` 的一阶段 AVB 位特征一致。
+- LUN4 原厂 GPT（77/96 项，active=B，无 `pvmfw`）：`last_parti` 为 0 长度、全零 TypeGUID 的占位项，但放在 `583532..583531`（与 `xbl_sc_logs 583500..588792` 相邻）而非 `last_usable+1` 形态，旧版 `gpt_tool.py` 会报 `first_lba > last_lba` 与重叠错误而拒绝生成。已放宽 `is_unexpanded_last_parti()`（允许任意位置的零长度占位），实测 `gpt_tool.py patch --mode noavb-rename --both --with-backup --fastboot-both` 可生成（`Fastboot_GPT_both4_B.bin` 45,056 B，active=B，仅改名 `vbmeta_a->xbmeta_a`），`verify_gpt4_templates()` 自测仍通过。不要对该机使用 `--disk-sectors` 展开 `last_parti`（展开后与 `xbl_sc_logs` 重叠）。
+- `PcdBootHwWdogGuard` 改为 `FALSE`（与 `mayfly` 同理）：`PablGhWdog*` 使用 Gunyah SMC ID `0x86000005..8`，而本机 `QcomWDogDxe` 为 Qcom SCM/SMC 路径且 `xbl_b.img` 无 Gunyah 字样。
+- **ABL 核对结果（`abl_b.img`，LZMA UEFI FV + 嵌入 AArch64 PE32+，编译日期 `Nov 28 2026`）**：`.text` rva `0x1000`/size `0xE5000`（文件起点 `0x1F10`）、`.data` rva `0xE6000`、`.reloc` rva `0x114000`，引用通过 `adrp+add` 定位（字符串 rva = 文件偏移 − `0xF10`）。全量字符串表与 `dada` 被判“硬编码返回 AVB2”的 2026-11 版 abl 特征完全一致：`NoAVBLoadReqImage` / `LoadImageAndAuthVB1` / `GetAVBVersion` **均不存在**，只有 `LoadImageAndAuth`、`LoadImageAndAuthVB2`、`LoadImageFromPartition`；`AVB version %d`（rva `0x9807C`）的引用点在 `0x524F8`，其值来自 `VBSendMilestone` 式协议调用（`0x52208` 中 `out=&sp+0xD0`），而非 `GetAVBVersion` 的 `vbmeta` 存在性判定；`androidboot.vbmeta.avb_version`（rva `0xA375D`）仅被错误日志引用（`0x654B0`、`0x6E618`）。结论：该 `abl_b` 与 `dada` 新 ABL 同代，**已不含 NO_AVB/VB1 分支**，删 `vbmeta_a` 不会进入无校验分支（`LoadImageNoAuthWrapper()`）；要走 `NO_AVB` 需换用 2026 年初的官方签名 `abl.img`（`ARB=0`、证书链与 `xbl_b` 匹配，需另找 `vermeer` 旧版包并逐项核对），否则仅在解锁 BL 后才可考虑其他路径。
+  后续核包结论：**`OS3.0.8.0.WNKCNXM`（`20260113` 包）的 `abl.elf` 是带 NO_AVB 的版本**——编译日期 `Jan 13 2026`，FV 解出 1,142,984 B，字符串计数 `NoAVBLoadReqImage`=1、`LoadImageAndAuthVB1`=1、`LoadImageNoAuthWrapper`=1、`AVB version %d`=2（`OS3.0.303`（`Apr 24 2026`）与 `OS3.0.308`（`Nov  5 2026`）两版为 0/0/0）。该包 `xbl` 构建号仍为 `BOOT.MXF.2.1.1-00218-KAILUA-1.36233.1`（与机上 `xbl_b` 仅 204 字节签名块差异），`abl` 段 2 元数据头（`0x38000..0x38150`）与新旧版本逐字相同（无 ARB 元数据抬升）；包内 `gpt_main4.bin` 为旧布局（`last_usable 583531`、无 `xbl_sc_logs`），**不得用包内 GPT**，noavb 模板仍基于当前设备 GPT 生成。
+- **`no_avb_vbh` 已写入设备档案（已在机上验证）**：从 `vbmeta_b` 解析链式描述符共 2 条（`recovery` → `vbmeta_system`；`boot/dtbo/init_boot/vendor_boot` 为 HASH 描述符，`mi_ext/mi_product/odm/system_dlkm/vendor/vendor_dlkm/product/system/system_ext` 为 HASHTREE 描述符，均不进 VBH 链）。切片：`vbmeta_b` 7424 + `recovery_b` 1472 + `vbmeta_system_b` 2816 = **11712 B**，SHA-256 = `7f45cbdf50540d1d85e9e8f61ecffe960f3a1c4bf35e8eb9ad5a25420af0d21d`；二者与机上 `ro.boot.vbmeta.size` / `ro.boot.vbmeta.digest` 完全一致（算法类型 1=SHA256）。`os_version` = 13<<14 = 212992（`com.android.build.boot.os_version=13`），`security_patch` = 2475（`2026-11-01` → `1<<11 | 26<<4 | 11`）。已写入 `config/devices/sm8550/xiaomi-vermeer.json` 的 `no_avb_vbh`，`gen_noavb_vbh_header.py` 可生成且 `verify_declarative_extract_profile` 仍通过（64/54/7）。已补 dump `recovery_b.img`、`vbmeta_system_b.img` 与 6 个 super 逻辑分区的尾部/AVB 切片。
+
+### 验证记录
+
+- 静态一致性复核：修正 `src_overlay/Platforms/KailuaPkg/Include/FDT.inc` 误写的 `PakalaPkg` 为 `KailuaPkg`（原值会覆盖 `mu_aloha_platforms` 同名文件，FDF 将找不到 `linux-vermeer.dtb`）；`.gitignore` 补上 `KailuaPkg/Device/xiaomi-vermeer/Binaries/` 与 `DeviceTreeBlob/Android/android-vermeer.dtb` 忽略项；确认 `DXE.inc` 89 条 INF 引用在 `extracted/` 内全部就位、内存窗口 45 个 AddMem 区间零重叠、`Kailua.fdf` 模块集与 `Pakala.fdf` 完全一致。
+- 已通过静态流程：`extract_dxe.py` 输出 `Extracted 64 stock DXEs (7 patched strictly by config) + 54 RawFiles + verified DTB (vendor_boot)`；`verify_declarative_extract_profile` 返回 `dxe_driver_count=64 / raw_files_count=54 / patched_driver_count=7`；`verify_gpt4_templates()` 自测通过。
+- **未完成**：编译（需 x86_64 Ubuntu/WSL2 环境，本机 Android 环境无法构建）与真机 `fastboot boot` 验证。上机前请先完整备份分区，并在获得设备所有者明确同意后再进行。

@@ -430,12 +430,14 @@ def classify_layout(gpt: GptImage) -> str:
 
 
 def is_unexpanded_last_parti(entry: GptEntry, gpt: GptImage) -> bool:
-    return (
-        entry.name == "last_parti"
-        and entry.type_guid == b"\x00" * 16
-        and entry.first_lba == gpt.last_usable_lba + 1
-        and entry.last_lba == gpt.last_usable_lba
-    )
+    if entry.name != "last_parti" or entry.type_guid != b"\x00" * 16:
+        return False
+    if entry.first_lba == gpt.last_usable_lba + 1 and entry.last_lba == gpt.last_usable_lba:
+        return True
+    # Some Xiaomi factory templates keep the zero-length placeholder at an
+    # earlier offset (e.g. Redmi K70 vermeer: 583532..583531 followed by
+    # xbl_sc_logs to the end of usable space) instead of last_usable+1.
+    return entry.first_lba == entry.last_lba + 1
 
 
 def _compute_arr_sectors(gpt: GptImage) -> int:
