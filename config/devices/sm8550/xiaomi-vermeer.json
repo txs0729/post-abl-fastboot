@@ -12,8 +12,10 @@
  "package": "KailuaPkg",
  "platform_build_script": "Platforms/KailuaPkg/PlatformBuildNoSb.py",
  "fd_filename": "SM8550_EFI.fd",
- "silicon_seed_from": "Silicon/QC/Sm8550/QcomPkg",
- "extra_submodules": [],
+ "silicon_seed_from": "git_checkout",
+ "extra_submodules": [
+  "Platforms/SurfaceDuoACPI"
+ ],
  "bootshim": {
   "mode": "default",
   "uefi_base": "0xFF300000",
